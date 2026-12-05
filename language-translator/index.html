@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language Translator</title>
+<meta name="description" content="Translate text between English, Hindi, French, Spanish, German, Japanese, Chinese and Arabic. Break Language Barriers, Communicate Freely.">
+<script>
+try{var t=localStorage.getItem("lt-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5fb;--ink:#14172e;--muted:#646a8c;--line:#e2e5f3;--panel:#ffffffd9;--panel2:#f7f8fe;--field:#ffffff;
+  --brand:#5b4bf5;--brand2:#8b5cf6;--teal:#14b8a6;--danger:#c0362c;--dangerbg:#fff0ee;--ok:#0b7a53;--okbg:#e8f8f1;
+  --shadow:0 1px 0 #fff inset,0 30px 80px -30px rgba(60,50,180,.35),0 8px 24px -12px rgba(20,23,46,.12);
+  --glow1:#c9c4ff;--glow2:#b5f0e6;
+}
+[data-theme=dark]{
+  --bg:#0a0d1c;--ink:#eceefb;--muted:#9aa0c6;--line:#232850;--panel:#10142bcc;--panel2:#0d1126;--field:#0d1126;
+  --brand:#7c6cff;--brand2:#a78bfa;--teal:#2dd4bf;--danger:#ff8a7d;--dangerbg:#2a1416;--ok:#4ade9f;--okbg:#0f2a21;
+  --shadow:0 1px 0 #ffffff0d inset,0 30px 80px -30px rgba(0,0,0,.7);
+  --glow1:#3a2fa8;--glow2:#0f6b66;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans Devanagari","Noto Sans JP","Noto Sans SC","Noto Naskh Arabic",sans-serif;
+  background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column;line-height:1.5;transition:background .4s,color .4s}
+body::before,body::after{content:"";position:fixed;z-index:-1;border-radius:50%;filter:blur(90px);opacity:.55;pointer-events:none}
+body::before{width:520px;height:520px;background:var(--glow1);top:-160px;left:-120px}
+body::after{width:480px;height:480px;background:var(--glow2);bottom:-160px;right:-100px}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 24px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:-.01em}
+.mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.95rem;
+  background:linear-gradient(135deg,var(--brand),var(--brand2) 55%,var(--teal));box-shadow:0 8px 20px -8px var(--brand)}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;
+  display:inline-grid;place-items:center;transition:background .2s,border-color .2s,transform .15s}
+.iconbtn:hover:not(:disabled){border-color:var(--brand)}
+.iconbtn:active:not(:disabled){transform:scale(.94)}
+.iconbtn:disabled{opacity:.4;cursor:not-allowed}
+.iconbtn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sun{display:none}[data-theme=dark] .sun{display:block}[data-theme=dark] .moon{display:none}
+:is(button,select,textarea):focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:2px}
+header.hero{text-align:center;padding:36px 0 40px}
+h1{font-family:"Fraunces",Georgia,serif;font-weight:650;font-size:clamp(2.5rem,6.5vw,4.6rem);line-height:1.04;letter-spacing:-.03em}
+.sub{margin:16px auto 0;max-width:34ch;color:var(--muted);font-size:clamp(1.02rem,2.2vw,1.2rem)}
+.studio{display:grid;grid-template-columns:1fr auto 1fr;border:1px solid var(--line);border-radius:28px;background:var(--panel);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow);overflow:hidden;animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.pane{display:flex;flex-direction:column;gap:14px;padding:22px 24px 18px;min-height:380px;min-width:0}
+.pane.out{background:var(--panel2)}
+.top{display:flex;align-items:center;gap:10px;min-height:42px}
+.top .grow{flex:1}
+select{appearance:none;-webkit-appearance:none;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;
+  padding:10px 38px 10px 14px;border:1px solid var(--line);border-radius:12px;background-color:var(--field);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a90b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;transition:border-color .2s}
+select:hover{border-color:var(--brand)}
+select option{color:#14172e;background:#fff}
+.field{flex:1;display:flex;flex-direction:column;position:relative;min-height:200px}
+textarea,.result{flex:1;width:100%;font:inherit;font-size:1.18rem;line-height:1.65;color:var(--ink);background:transparent;border:0;resize:none;padding:2px 0}
+textarea{outline:0}textarea::placeholder{color:var(--muted);opacity:.7}
+.result{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ph{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;color:var(--muted)}
+.greet{font-family:"Fraunces",Georgia,serif;font-size:clamp(2rem,4.5vw,2.8rem);font-weight:500;color:var(--ink);opacity:.9;transition:opacity .45s,transform .45s;min-height:1.3em}
+.greet.out{opacity:0;transform:translateY(8px)}
+.hidden{display:none!important}
+.loader{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:12px;font-weight:600;color:var(--brand);
+  background:color-mix(in srgb,var(--panel2) 82%,transparent);backdrop-filter:blur(3px);border-radius:12px}
+.loader.on{display:flex}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--teal));animation:bounce 1s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}
+.foot{display:flex;align-items:center;gap:12px;font-size:.85rem;color:var(--muted);min-height:22px}
+.bar{flex:1;height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:4px;background:linear-gradient(90deg,var(--brand),var(--teal));transition:width .2s,background .2s}
+.bar.warn i{background:#f59e0b}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.85rem;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--muted);cursor:pointer;transition:all .2s}
+.chip:hover{color:var(--ink);border-color:var(--brand);transform:translateY(-1px)}
+.seam{position:relative;width:1px;background:var(--line)}
+.swap{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;width:50px;height:50px;border-radius:50%;
+  background:var(--field);box-shadow:0 8px 22px -8px rgba(20,23,46,.35)}
+.swap svg{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.swap:hover:not(:disabled) svg{transform:rotate(180deg)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:18px 0 4px}
+.btn{font:inherit;font-weight:600;font-size:.98rem;padding:13px 22px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;
+  display:inline-flex;align-items:center;gap:9px;transition:transform .15s,border-color .2s,box-shadow .2s,background .2s}
+.btn:hover:not(:disabled){border-color:var(--brand);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(0) scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.primary{border:0;color:#fff;padding:14px 38px;font-size:1.05rem;background:linear-gradient(120deg,var(--brand),var(--brand2) 60%,#6d7cff);
+  box-shadow:0 14px 30px -12px var(--brand),0 1px 0 #ffffff55 inset}
+.primary:hover:not(:disabled){box-shadow:0 18px 36px -12px var(--brand),0 1px 0 #ffffff55 inset;border:0}
+.spacer{flex:1}
+.status{display:none;margin-top:12px;padding:13px 16px;border-radius:14px;font-size:.95rem;font-weight:500;animation:fade .3s both}
+.status.err{display:block;background:var(--dangerbg);color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 35%,transparent)}
+.status.info{display:block;background:var(--field);color:var(--muted);border:1px solid var(--line)}
+.hint{margin-top:12px;font-size:.84rem;color:var(--muted)}
+kbd{font:inherit;font-size:.78rem;background:var(--field);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px}
+.hist{margin-top:44px}
+.hist-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.hist h2{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:1.5rem;letter-spacing:-.01em}
+.link{font:inherit;font-size:.9rem;font-weight:600;color:var(--brand);background:none;border:0;cursor:pointer;padding:6px 8px;border-radius:8px}
+.link:hover{text-decoration:underline}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.item{text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:var(--panel);
+  display:flex;flex-direction:column;gap:6px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.item:hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:0 16px 30px -20px var(--brand)}
+.item small{color:var(--muted);font-weight:600;font-size:.8rem}
+.item .a{color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.item .b{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+footer{margin-top:auto;padding:44px 0 28px;text-align:center;color:var(--muted);font-size:.88rem}
+main{padding-bottom:12px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:20;padding:12px 20px;border-radius:14px;
+  background:var(--ink);color:var(--bg);font-weight:600;font-size:.92rem;box-shadow:0 16px 40px -12px rgba(0,0,0,.5);transition:all .35s cubic-bezier(.2,.8,.2,1)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:780px){
+  .wrap{padding:0 16px}
+  header.hero{padding:20px 0 28px}
+  .studio{grid-template-columns:1fr;border-radius:22px}
+  .seam{width:auto;height:1px}
+  .swap svg{transform:rotate(90deg)}.swap:hover:not(:disabled) svg{transform:rotate(270deg)}
+  .pane{min-height:0;padding:18px 18px 14px}
+  .field{min-height:150px}
+  .out .field{min-height:130px}
+  .actions .btn{flex:1 1 40%;justify-content:center}.actions .primary{flex:1 1 100%;order:-1}.spacer{display:none}
+  .hgrid{grid-template-columns:1fr}
+  .hint{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand"><span class="mark" aria-hidden="true">A文</span><span>Language Translator</span></div>
+    <button class="iconbtn" id="themeBtn" type="button" aria-label="Toggle light and dark theme" title="Toggle theme">
+      <svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </nav>
+
+  <header class="hero">
+    <h1>Language Translator</h1>
+    <p class="sub">Break Language Barriers, Communicate Freely</p>
+  </header>
+
+  <main>
+    <section class="studio" aria-label="Translator">
+      <div class="pane">
+        <div class="top">
+          <select id="srcLang" aria-label="Source language"></select>
+          <span class="grow"></span>
+          <span class="foot" id="detected"></span>
+        </div>
+        <div class="field">
+          <textarea id="input" maxlength="5000" placeholder="Type or paste text to translate…" aria-label="Text to translate"></textarea>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="foot"><div class="bar" id="bar"><i></i></div><span><span id="count">0</span> / 5000</span></div>
+      </div>
+
+      <div class="seam">
+        <button class="iconbtn swap" id="swapBtn" type="button" aria-label="Swap languages" title="Swap languages">
+          <svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>
+        </button>
+      </div>
+
+      <div class="pane out">
+        <div class="top">
+          <select id="tgtLang" aria-label="Target language"></select>
+          <span class="grow"></span>
+          <button class="iconbtn" id="speakBtn" type="button" aria-label="Listen to translation" title="Listen" disabled>
+            <svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5ZM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          </button>
+        </div>
+        <div class="field">
+          <div class="ph" id="ph"><div class="greet" id="greet">Hello</div><span>Your translation will appear here.</span></div>
+          <div class="result hidden" id="result" aria-live="polite"></div>
+          <div class="loader" id="loader" role="status" aria-live="polite"><div class="dots"><i></i><i></i><i></i></div><span>Translating…</span></div>
+        </div>
+        <div class="foot" id="note"></div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button class="btn primary" id="translateBtn" type="button">Translate</button>
+      <button class="btn" id="copyBtn" type="button" disabled>
+        <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>Copy Translation</button>
+      <span class="spacer"></span>
+      <button class="btn" id="clearBtn" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>Clear</button>
+    </div>
+    <div class="status" id="status" role="alert"></div>
+    <p class="hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to translate quickly.</p>
+
+    <section class="hist hidden" id="hist" aria-label="Recent translations">
+      <div class="hist-head"><h2>Recent translations</h2><button class="link" id="clearHist" type="button">Clear history</button></div>
+      <div class="hgrid" id="hgrid"></div>
+    </section>
+  </main>
+</div>
+<footer>Created as part of CodeAlpha AI Internship</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Configuration ----------
+  var API_URL = "https://api.mymemory.translated.net/get";
+  var CONTACT_EMAIL = "";   // Optional: your email raises MyMemory's free daily limit (see README)
+  var MAX_BYTES = 450;      // MyMemory accepts at most 500 bytes per request; keep a margin
+  var TIMEOUT_MS = 15000;
+  var HISTORY_MAX = 6;
+
+  var LANGUAGES = [
+    { code: "en",    name: "English",              voice: "en-US" },
+    { code: "hi",    name: "Hindi (हिन्दी)",         voice: "hi-IN" },
+    { code: "fr",    name: "French (Français)",    voice: "fr-FR" },
+    { code: "es",    name: "Spanish (Español)",    voice: "es-ES" },
+    { code: "de",    name: "German (Deutsch)",     voice: "de-DE" },
+    { code: "ja",    name: "Japanese (日本語)",      voice: "ja-JP" },
+    { code: "zh-CN", name: "Chinese (中文)",         voice: "zh-CN" },
+    { code: "ar",    name: "Arabic (العربية)",     voice: "ar-SA" }
+  ];
+  var RTL = { ar: true };
+  var GREETINGS = ["Hello", "नमस्ते", "Bonjour", "Hola", "Hallo", "こんにちは", "你好", "مرحبا"];
+  var EXAMPLES = ["Where is the nearest train station?", "Thank you for your help today.", "I would like a table for two, please."];
+
+  // ---------- Elements ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var srcSel = $("srcLang"), tgtSel = $("tgtLang"), input = $("input"), resultEl = $("result"), phEl = $("ph");
+  var loader = $("loader"), statusEl = $("status"), countEl = $("count"), noteEl = $("note"), barEl = $("bar");
+  var translateBtn = $("translateBtn"), copyBtn = $("copyBtn"), clearBtn = $("clearBtn"), swapBtn = $("swapBtn");
+  var speakBtn = $("speakBtn"), detectedEl = $("detected"), toastEl = $("toast"), greetEl = $("greet");
+  var histEl = $("hist"), hgrid = $("hgrid");
+  var lastTranslation = "", busy = false, toastTimer = null, greetIdx = 0;
+
+  // ---------- Safe storage ----------
+  function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+  function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+
+  // ---------- Setup ----------
+  function fillSelect(sel, withAuto) {
+    var html = withAuto ? '<option value="auto">Detect language</option>' : "";
+    LANGUAGES.forEach(function (l) { html += '<option value="' + l.code + '">' + l.name + "</option>"; });
+    sel.innerHTML = html;
+  }
+  fillSelect(srcSel, true);
+  fillSelect(tgtSel, false);
+  srcSel.value = "en";
+  tgtSel.value = "hi";
+
+  EXAMPLES.forEach(function (ex) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = ex;
+    b.addEventListener("click", function () {
+      input.value = ex; onInput();
+      if (srcSel.value !== "en" && srcSel.value !== "auto") srcSel.value = "en";
+      if (tgtSel.value === "en") tgtSel.value = "hi";
+      updateSwapState(); input.focus();
+    });
+    $("chips").appendChild(b);
+  });
+
+  // ---------- UI helpers ----------
+  function showStatus(type, msg) { statusEl.className = "status " + type; statusEl.textContent = msg; }
+  function hideStatus() { statusEl.className = "status"; statusEl.textContent = ""; }
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 2000);
+  }
+  function setBusy(on) {
+    busy = on;
+    loader.classList.toggle("on", on);
+    translateBtn.disabled = on;
+    translateBtn.textContent = on ? "Translating…" : "Translate";
+  }
+  function setOutput(text, langCode) {
+    lastTranslation = text || "";
+    if (text) {
+      resultEl.textContent = text;
+      resultEl.dir = RTL[langCode || tgtSel.value] ? "rtl" : "ltr";
+      resultEl.classList.remove("hidden"); phEl.classList.add("hidden");
+      // restart the fade-in animation
+      resultEl.style.animation = "none"; void resultEl.offsetWidth; resultEl.style.animation = "";
+    } else {
+      resultEl.textContent = ""; resultEl.classList.add("hidden"); phEl.classList.remove("hidden");
+      stopSpeaking();
+    }
+    copyBtn.disabled = !text;
+    speakBtn.disabled = !text || !("speechSynthesis" in window);
+  }
+  function updateSwapState() {
+    var auto = srcSel.value === "auto";
+    swapBtn.disabled = auto;
+    swapBtn.title = auto ? "Choose a source language to swap" : "Swap languages";
+  }
+  function onInput() {
+    var n = input.value.length;
+    countEl.textContent = n;
+    barEl.firstElementChild.style.width = Math.min(100, n / 50) + "%";
+    barEl.classList.toggle("warn", n > 4500);
+  }
+  function langInfo(code) {
+    for (var i = 0; i < LANGUAGES.length; i++) if (LANGUAGES[i].code === code) return LANGUAGES[i];
+    return { code: code, name: code, voice: code };
+  }
+  function shortName(code) { return code === "auto" ? "Detected" : langInfo(code).name.split(" (")[0]; }
+
+  // ---------- Greeting rotation (decorates the empty output pane) ----------
+  var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduceMotion) {
+    setInterval(function () {
+      if (phEl.classList.contains("hidden") || document.hidden) return;
+      greetEl.classList.add("out");
+      setTimeout(function () {
+        greetIdx = (greetIdx + 1) % GREETINGS.length;
+        greetEl.textContent = GREETINGS[greetIdx];
+        greetEl.classList.remove("out");
+      }, 450);
+    }, 2600);
+  }
+
+  // ---------- Text chunking (MyMemory limit: 500 bytes per request) ----------
+  var enc = new TextEncoder();
+  function bytes(s) { return enc.encode(s).length; }
+  function hardSplit(piece) {
+    var parts = [], cur = "";
+    Array.from(piece).forEach(function (ch) {
+      if (bytes(cur + ch) > MAX_BYTES) { parts.push(cur); cur = ch; } else { cur += ch; }
+    });
+    if (cur) parts.push(cur);
+    return parts;
+  }
+  function splitText(text) {
+    var sentences = text.match(/[^.!?।。！？\n]+[.!?।。！？]*\s*|\n+/g) || [text];
+    var chunks = [], cur = "";
+    sentences.forEach(function (s) {
+      if (bytes(s) > MAX_BYTES) {
+        if (cur) { chunks.push(cur); cur = ""; }
+        hardSplit(s).forEach(function (p) { chunks.push(p); });
+      } else if (bytes(cur + s) > MAX_BYTES) { chunks.push(cur); cur = s; }
+      else { cur += s; }
+    });
+    if (cur) chunks.push(cur);
+    return chunks.filter(function (c) { return c.trim().length; });
+  }
+  function decodeEntities(s) { var t = document.createElement("textarea"); t.innerHTML = s; return t.value; }
+
+  // ---------- API ----------
+  // 1) Preferred: our own Express backend (/api/translate). No CORS problems and API keys stay on the server.
+  // 2) Fallback: call MyMemory directly from the browser (used on static hosting such as GitHub Pages).
+  var PROXY_URL = "/api/translate";
+  var proxyState = location.protocol.indexOf("http") === 0 ? "unknown" : "off"; // unknown | on | off
+
+  function ApiError(kind, message) { this.kind = kind; this.message = message; }
+  function NoProxy() {}
+
+  async function viaProxy(text, from, to) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS);
+    var data = null;
+    try {
+      var res = await fetch(PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: text, from: from, to: to }),
+        signal: ctrl.signal
+      });
+      data = await res.json();
+    } catch (e) {
+      if (e && e.name === "AbortError") throw new ApiError("timeout", "The translation service took too long to respond. Please try again.");
+      throw new NoProxy();            // server not running / not our server
+    } finally { clearTimeout(timer); }
+    if (!data || typeof data.ok !== "boolean") throw new NoProxy();
+    if (data.ok) return { text: data.text, detected: data.detected || null };
+    throw new ApiError(data.kind || "api", data.message || "The translation service returned an error. Please try again.");
+  }
+
+  // Languages with their own script: a real translation INTO them must contain that script.
+  var SCRIPTS = {
+    hi: /[\u0900-\u097F]/, ja: /[\u3040-\u30FF\u3400-\u9FFF]/, "zh-CN": /[\u3400-\u9FFF]/, ar: /[\u0600-\u06FF\u0750-\u077F]/
+  };
+  var LOCALES = { en: "en-GB", hi: "hi-IN", fr: "fr-FR", es: "es-ES", de: "de-DE", ja: "ja-JP", "zh-CN": "zh-CN", ar: "ar-SA" };
+
+  var MIN_RATIO = { ja: 0.12, "zh-CN": 0.12 };
+  function norm(s) { return String(s).toLowerCase().replace(/[\p{P}\p{S}]/gu, " ").replace(/\s+/g, " ").trim(); }
+  function scriptShare(text, to) {
+    var rule = SCRIPTS[to];
+    if (!rule) return 1;
+    var letters = text.match(/\p{L}/gu) || [];
+    if (!letters.length) return 0;
+    return letters.filter(function (ch) { return rule.test(ch); }).length / letters.length;
+  }
+  // Real translation? (not the source echoed back, not Roman letters like "tum kithar he")
+  function looksTranslated(c, src, from, to, minShare) {
+    if (!c || !c.trim()) return false;
+    if (!/\p{L}/u.test(src)) return true;
+    if ((SCRIPTS[to] || SCRIPTS[from]) && c.trim() === src.trim()) return false;
+    if (SCRIPTS[to]) return scriptShare(c, to) >= minShare;
+    return true;
+  }
+  // An entry from MyMemory's "matches" list is trusted only if it is in the target script, was stored for the SAME
+  // sentence we asked about, has a match score of at least 0.5, and has a sensible length (not incomplete or unrelated).
+  function reliableMatch(m, src, from, to) {
+    if (!m || typeof m !== "object") return null;
+    var text = decodeEntities(String(m.translation || "")).trim();
+    var score = Number(m.match) || 0;
+    if (!looksTranslated(text, src, from, to, 0.7)) return null;
+    if (typeof m.segment !== "string" || norm(decodeEntities(m.segment)) !== norm(src)) return null;
+    if (score < 0.5) return null;
+    var ratio = text.length / src.trim().length;
+    if (ratio < (MIN_RATIO[to] || 0.3) || ratio > 4) return null;
+    return { text: text, score: score, quality: Number(m.quality) || 0 };
+  }
+  function pickTranslation(data, src, from, to) {
+    var main = data && data.responseData ? decodeEntities(String(data.responseData.translatedText || "")) : "";
+    if (looksTranslated(main, src, from, to, 0.5)) return main;
+    var list = data && Array.isArray(data.matches) ? data.matches : [];
+    var usable = list.map(function (m) { return reliableMatch(m, src, from, to); }).filter(Boolean)
+      .sort(function (x, y) { return y.score - x.score || y.quality - x.quality; });
+    return usable.length ? usable[0].text : null;
+  }
+
+  async function callMyMemory(pair, text) {
+    var url = API_URL + "?q=" + encodeURIComponent(text) + "&langpair=" + encodeURIComponent(pair) +
+              (CONTACT_EMAIL ? "&de=" + encodeURIComponent(CONTACT_EMAIL) : "");
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS);
+    var res;
+    try { res = await fetch(url, { signal: ctrl.signal }); }
+    catch (e) {
+      if (e && e.name === "AbortError") throw new ApiError("timeout", "The translation service took too long to respond. Please try again.");
+      throw new ApiError("network", location.protocol === "file:"
+        ? "Couldn't reach the translation service from this file. Start the included server (npm start) and open http://localhost:3000, or check your internet connection."
+        : "Couldn't reach the translation service. Check your internet connection, or start the included server (npm start) and open http://localhost:3000.");
+    } finally { clearTimeout(timer); }
+
+    var data = null;
+    try { data = await res.json(); } catch (e) {}
+    var status = data && data.responseStatus != null ? Number(data.responseStatus) : res.status;
+    var translated = data && data.responseData ? String(data.responseData.translatedText || "") : "";
+
+    if (status === 429 || /YOU USED ALL AVAILABLE FREE TRANSLATIONS/i.test(translated))
+      throw new ApiError("quota", "The free daily translation limit has been reached. Please try again later; the limit resets every 24 hours.");
+    if (/INVALID LANGUAGE PAIR|PLEASE SELECT TWO DISTINCT LANGUAGES/i.test(translated) || status === 403)
+      throw new ApiError("lang", "This language combination isn't supported. Please choose different languages.");
+    if (!res.ok || status !== 200)
+      throw new ApiError("api", "The translation service returned an error" + (status ? " (code " + status + ")" : "") + ". Please try again in a moment.");
+    return data;
+  }
+
+  async function translateDirect(text, from, to) {
+    var data = await callMyMemory((from === "auto" ? "Autodetect" : from) + "|" + to, text);
+    var best = pickTranslation(data, text, from, to);
+    if (!best && from !== "auto") {          // nothing usable (e.g. English echoed back): retry once with full locale codes
+      try {
+        var again = await callMyMemory(LOCALES[from] + "|" + LOCALES[to], text);
+        var b2 = pickTranslation(again, text, from, to);
+        if (b2) { best = b2; data = again; }
+      } catch (e) { if (e instanceof ApiError && e.kind === "quota") throw e; }
+    }
+    if (!best) throw new ApiError("nomatch", "The translation service couldn't give a reliable translation into the selected language for this text right now. Please try rephrasing it, or try again in a moment.");
+    var detected = data.responseData && data.responseData.detectedLanguage ? data.responseData.detectedLanguage : null;
+    return { text: best, detected: detected };
+  }
+
+  async function translateChunk(text, from, to) {
+    if (proxyState !== "off") {
+      try { var r = await viaProxy(text, from, to); proxyState = "on"; return r; }
+      catch (e) {
+        if (!(e instanceof NoProxy)) throw e;
+        if (proxyState === "unknown") proxyState = "off";   // no backend here: use the direct fallback
+      }
+    }
+    return translateDirect(text, from, to);
+  }
+
+  async function translate() {
+    if (busy) return;
+    hideStatus(); noteEl.textContent = ""; detectedEl.textContent = "";
+    if (!input.value.trim()) { showStatus("err", "Please enter some text to translate."); input.focus(); return; }
+    if (srcSel.value !== "auto" && srcSel.value === tgtSel.value) {
+      showStatus("err", "Source and target languages are the same. Please choose two different languages."); return;
+    }
+    if (!navigator.onLine) { showStatus("err", "You appear to be offline. Connect to the internet and try again."); return; }
+
+    var from = srcSel.value, to = tgtSel.value, original = input.value.trim();
+    setBusy(true);
+    try {
+      var chunks = splitText(input.value), out = [], detected = null;
+      for (var i = 0; i < chunks.length; i++) {
+        var lead = chunks[i].match(/^\s*/)[0], trail = chunks[i].match(/\s*$/)[0];
+        var r = await translateChunk(chunks[i].trim(), from, to);
+        out.push(lead + r.text + trail);
+        if (!detected && r.detected) detected = r.detected;
+        if (chunks.length > 1) noteEl.textContent = "Translating part " + (i + 1) + " of " + chunks.length + "…";
+      }
+      var finalText = out.join("").trim();
+      setOutput(finalText, to);
+      noteEl.textContent = chunks.length > 1 ? "Long text translated in " + chunks.length + " parts." : "";
+      if (from === "auto" && detected) detectedEl.textContent = "Detected: " + detected;
+      addHistory({ from: from, to: to, a: original, b: finalText });
+    } catch (e) {
+      setOutput("");
+      noteEl.textContent = "";
+      showStatus("err", e instanceof ApiError ? e.message : "Something went wrong. Please try again.");
+      if (!(e instanceof ApiError)) console.error(e);
+    } finally { setBusy(false); }
+  }
+
+  // ---------- History ----------
+  var history = [];
+  try { history = JSON.parse(load("lt-history") || "[]"); if (!Array.isArray(history)) history = []; } catch (e) { history = []; }
+  function addHistory(entry) {
+    history = history.filter(function (h) { return !(h.a === entry.a && h.from === entry.from && h.to === entry.to); });
+    history.unshift(entry);
+    history = history.slice(0, HISTORY_MAX);
+    store("lt-history", JSON.stringify(history));
+    renderHistory();
+  }
+  function renderHistory() {
+    hgrid.innerHTML = "";
+    histEl.classList.toggle("hidden", history.length === 0);
+    history.forEach(function (h) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "item";
+      var meta = document.createElement("small"); meta.textContent = shortName(h.from) + " to " + shortName(h.to);
+      var a = document.createElement("span"); a.className = "a"; a.textContent = h.a;
+      var t = document.createElement("span"); t.className = "b"; t.textContent = h.b;
+      if (RTL[h.to]) t.dir = "rtl";
+      b.append(meta, a, t);
+      b.addEventListener("click", function () {
+        srcSel.value = h.from; tgtSel.value = h.to; input.value = h.a; onInput(); updateSwapState();
+        hideStatus(); detectedEl.textContent = ""; noteEl.textContent = "";
+        setOutput(h.b, h.to);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      hgrid.appendChild(b);
+    });
+  }
+
+  // ---------- Actions ----------
+  async function copyTranslation() {
+    if (!lastTranslation) return;
+    try { await navigator.clipboard.writeText(lastTranslation); }
+    catch (e) {
+      var ta = document.createElement("textarea");
+      ta.value = lastTranslation; ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e2) {}
+      document.body.removeChild(ta);
+      if (!ok) { showStatus("err", "Couldn't copy automatically. Select the text and copy it manually."); return; }
+    }
+    hideStatus(); toast("Translation copied to clipboard");
+  }
+  function clearAll() {
+    input.value = ""; onInput(); setOutput(""); hideStatus();
+    noteEl.textContent = ""; detectedEl.textContent = ""; input.focus();
+  }
+  function swapLanguages() {
+    if (srcSel.value === "auto") return;
+    var s = srcSel.value; srcSel.value = tgtSel.value; tgtSel.value = s;
+    if (lastTranslation) { input.value = lastTranslation; onInput(); }
+    setOutput(""); hideStatus(); noteEl.textContent = ""; detectedEl.textContent = ""; updateSwapState();
+  }
+  function stopSpeaking() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+  function speak() {
+    if (!lastTranslation || !("speechSynthesis" in window)) return;
+    if (speechSynthesis.speaking) { stopSpeaking(); return; }
+    var u = new SpeechSynthesisUtterance(lastTranslation);
+    u.lang = langInfo(tgtSel.value).voice;
+    u.onerror = function (ev) { if (ev.error !== "canceled" && ev.error !== "interrupted") toast("Voice not available for this language on your device"); };
+    speechSynthesis.speak(u);
+  }
+  function toggleTheme() {
+    var next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next; store("lt-theme", next);
+  }
+
+  // ---------- Events ----------
+  translateBtn.addEventListener("click", translate);
+  copyBtn.addEventListener("click", copyTranslation);
+  clearBtn.addEventListener("click", clearAll);
+  swapBtn.addEventListener("click", swapLanguages);
+  speakBtn.addEventListener("click", speak);
+  $("themeBtn").addEventListener("click", toggleTheme);
+  $("clearHist").addEventListener("click", function () { history = []; store("lt-history", "[]"); renderHistory(); });
+  srcSel.addEventListener("change", updateSwapState);
+  input.addEventListener("input", onInput);
+  input.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); translate(); }
+  });
+  if (!("speechSynthesis" in window)) speakBtn.classList.add("hidden");
+
+  updateSwapState(); onInput(); renderHistory();
+})();
+</script>
+</body>
+</html>
